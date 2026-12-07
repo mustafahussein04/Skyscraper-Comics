@@ -2,7 +2,7 @@
 
 > **Your Desired Destination for Comic Books & Trading Card Products**
 
-Skyscraper Comics is a full-stack web application for a Sacramento comic book and trading card shop. Customers can browse and search the catalog, view product availability, reserve items for pickup, and discover upcoming store events. Staff use an admin portal to manage products, images, events, and customer reservations. Created as a California State University, Sacramento senior capstone project, the application brings the shop’s inventory and community events online so collectors can plan visits and staff can manage store information in one place.
+Skyscraper Comics is a full-stack web application for a Sacramento comic book and trading card shop. Customers can browse and search the catalog, view product availability, reserve items for pickup, and discover upcoming store events. Staff use an admin portal to manage products, images, events, and customer reservations. Created as a California State University, Sacramento senior project, the application brings the shop’s inventory and community events online so collectors can plan visits and staff can manage store information in one place.
 
 <img src="./assets/BannerImage.png" alt="Skyscraper Comics Banner" width="1100" />
 
