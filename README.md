@@ -2,31 +2,31 @@
 
 > **Your Desired Destination for Comic Books & Trading Card Products**
 
-A modern, full-stack e-commerce platform dedicated to comic book enthusiasts and trading card game collectors. Skyscraper Comics combines sleek design with powerful functionality to deliver an exceptional shopping and reservation experience for collectors worldwide.
+Skyscraper Comics is a full-stack web application for a Sacramento comic book and trading card shop. Customers can browse and search the catalog, view product availability, reserve items for pickup, and discover upcoming store events. Staff use an admin portal to manage products, images, events, and customer reservations. Created as a California State University, Sacramento senior capstone project, the application brings the shop’s inventory and community events online so collectors can plan visits and staff can manage store information in one place.
 
 <img src="./assets/BannerImage.png" alt="Skyscraper Comics Banner" width="1100" />
 
 ## 📖 Table of Contents
 
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Timeline](#project-timeline)
-- [Visual Preview](#visual-preview)
-- [Getting Started](#getting-started)
-- [Developer Guide](#developer-guide)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Architecture](#architecture)
-- [Contributing](#contributing)
-- [License](#license)
-- [Team](#team)
+- [Project Overview](#-project-overview)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Timeline](#-project-timeline)
+- [Visual Preview](#-visual-preview)
+- [Getting Started](#-getting-started)
+- [Developer Guide](#-developer-guide)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Architecture](#-architecture)
+- [Contributing](#-contributing)
+- [License](#-license)
+- [Team](#-team)
 
 ---
 
 ## 🎯 Project Overview
 
-Skyscraper Comics is a senior capstone project (CSC 191) designed to create an intuitive, feature-rich platform for reserving and buying comic books and trading card products. The platform caters to both casual collectors and serious enthusiasts, providing a seamless browsing and purchasing experience.
+Skyscraper Comics connects a public storefront with a staff management portal and a shared database. The main customer workflow is browsing products and reserving available items for pickup. Events pages help visitors find store activities and follow registration links. The project was created in CSC 191 to address these customer and store-management needs through a practical software engineering capstone.
 
 ### Mission
 
@@ -35,8 +35,8 @@ To empower comic book and trading card collectors by providing a centralized, us
 ### Key Focus Areas
 
 - **User Experience**: Clean, responsive interface optimized for desktop and mobile
-- **Product Discovery**: Advanced filtering, search, and recommendation systems
-- **Admin Dashboard**: Comprehensive management tools for inventory and sales
+- **Product Discovery**: Catalog search and filtering
+- **Admin Dashboard**: Management tools for products, reservations, and events
 
 ---
 
@@ -44,6 +44,24 @@ To empower comic book and trading card collectors by providing a centralized, us
 
 ### Brand Identity
 <img src="./assets/SkyscraperLogo.jpg" alt="Skyscraper Logo" width="400" />
+
+### Working Application Screenshots
+
+These screenshots come from recorded browser tests of the working application. Product names and images shown here are test fixtures.
+
+#### Public product catalog
+
+Customers can search the catalog and see product images, prices, stock availability, and a reservation action.
+
+![Public catalog showing a searchable product card with price, stock, and Reserve button](./docs/testing/SCRUM-174/screenshots/chrome/01-02-added-public-card.png)
+
+#### Staff inventory management
+
+The admin Products page lets staff add products with an image, price, brand, type, stock, and description, then edit or delete catalog entries.
+
+![Admin Products page showing the add-product form and an existing inventory entry](./docs/testing/SCRUM-174/screenshots/chrome/01-01-added-admin.png)
+
+See the [system test report](./docs/testing/SCRUM-174/report.md) for additional screenshots and recorded results.
 
 ### Product & Style Imagery
 <img src="./assets/comic-books.jpg" alt="Comic Books Visual" width="400" />
@@ -59,27 +77,21 @@ To empower comic book and trading card collectors by providing a centralized, us
 
 ## ✨ Features
 
-### 🛍️ User-Facing Features
+### Customer Features
 
-- **Product Catalog**: Browse comics and trading cards with detailed product information
-- **Advanced Search & Filtering**: Find products by title, series, condition, price, and more
-- **Product Details**: High-resolution images, ratings, reviews, and inventory status
-- **Shopping Cart**: Persistent cart with real-time updates
-- **Reservation System**: Reserve products for pickup
-- **Responsive Design**: Seamless experience across all devices
+- **Product Catalog**: Browse, search, and filter comics and trading card products.
+- **Product Details**: View images, descriptions, prices, and availability.
+- **Reservations**: Reserve available products for pickup with customer contact details.
+- **Store Events**: Browse upcoming events and follow optional registration links.
+- **Responsive Layouts**: Browse from desktop and mobile screens.
 
-### 👨‍💼 Admin Features
+### Staff Features
 
-- **Inventory Management**: Add, edit, and delete products
-- **Dashboard Analytics**: Sales metrics, revenue trends, and inventory insights
-- **Order Management**: Process and track customer orders
-- **Category Management**: Organize products by type and series
-
-### 🎨 Design Features
-
-- **Responsive Layouts**: Mobile-first design approach
-- **Accessibility**: WCAG compliant color contrast and navigation
-- **Error Handling**: User-friendly error messages and recovery options
+- **Inventory Management**: Add, edit, and delete products and update stock.
+- **Product Images**: Upload JPG, PNG, or WEBP images up to 5 MB.
+- **Reservation Management**: Review customer reservations in the admin Orders area.
+- **Event Management**: Create, edit, and delete events, including registration links.
+- **Analytics**: View store activity through the dashboard and analytics API.
 
 ---
 
@@ -93,16 +105,23 @@ To empower comic book and trading card collectors by providing a centralized, us
 | **Tailwind CSS** | 4.x | Utility-first CSS framework |
 | **Vite** | Latest | Lightning-fast build tool |
 | **Vue Router** | Latest | Client-side routing |
-| **Pinia** | Latest | State management |
 | **ApexCharts** | 4.4.0 | Chart visualization |
 | **FullCalendar** | 6.1.x | Calendar functionality |
 
 ### Backend
-*Later In CSC 191*
+
+| Technology | Purpose |
+|------------|---------|
+| **Next.js 14 / TypeScript** | API routes for products, events, reservations, login, and analytics |
+| **SQLite / @libsql/client** | Local persistent application database |
+| **bcrypt** | Admin password verification |
+| **AWS SDK for S3** | Optional hosted product-image storage |
+
+Exact dependency versions are recorded in each application's `package.json` and `package-lock.json`.
 
 ### DevOps & Tools
-- **Node.js**: 18.x or later
-- **npm/pnpm**: Package management
+- **Node.js**: Use Node.js 22 with npm for the documented setup
+- **npm**: Dependency installation and project scripts
 - **ESLint**: Code quality
 - **Prettier**: Code formatting
 - **Git**: Version control
@@ -152,45 +171,75 @@ To empower comic book and trading card collectors by providing a centralized, us
 
 ### Prerequisites
 
-Ensure you have the following installed:
-- **Node.js** 18.x or later (20.x recommended)
-- **npm** 9.x or **pnpm** 8.x
-- **Git**
-- **Visual Studio Code** (recommended IDE)
-- **Volar** extension for Vue support
+- Node.js 22 and npm
+- Git, or a downloaded ZIP of this repository
+- Two terminal windows, for the frontend and backend
+- Google Chrome and Firefox if running the browser tests
 
-### Installation
+### Download and Install
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/mustafahussein04/Skyscraper-Comics.git
-   cd Skyscraper-Comics
-   ```
+Clone the repository:
 
-2. **Navigate to the frontend directory**
-   ```bash
-   cd frontend
-   ```
+```bash
+git clone https://github.com/mustafahussein04/Skyscraper-Comics.git
+cd Skyscraper-Comics
+npm --prefix backend ci
+npm --prefix frontend ci
+```
 
-3. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   pnpm install
-   ```
+Alternatively, select **Code → Download ZIP** on GitHub, extract it, open a terminal in the extracted folder, and run the two `npm ... ci` commands above. The root package does not install either application's dependencies.
 
-4. **Set up environment variables**
-   ```bash
-   cp .env.example .env.local
-   # Edit .env.local with your configuration
-   ```
+### Configure Local Development
 
-5. **Start the development server**
-   ```bash
-   npm run dev
-   ```
+From the repository root:
 
-   The application will be available at `http://localhost:5173`
+```bash
+cp backend/.env.example backend/.env.local
+cp frontend/.env.example frontend/.env.local
+```
+
+On Windows, copy the files using File Explorer or PowerShell `Copy-Item`.
+
+In `backend/.env.local`, keep `FRONTEND_URL=http://localhost:5173`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` for your local admin account. Generate a bcrypt hash from the backend directory, replacing the example password:
+
+```bash
+cd backend
+node -e 'console.log(require("bcrypt").hashSync("replace-with-your-local-password", 12))'
+```
+
+Paste the entire generated hash into `ADMIN_PASSWORD_HASH` enclosed in single quotes, so the `$` characters remain literal. A blank `ADMIN_PASSWORD_HASH=` does not enable the built-in fallback credentials. AWS values may remain blank for local image storage.
+
+Add this setting to `frontend/.env.local`:
+
+```dotenv
+VITE_API_URL=http://localhost:3001
+```
+
+`VITE_GA_MEASUREMENT_ID` is optional; leave it empty to disable Google Analytics. Restart the relevant server after changing environment files.
+
+### Run the Application
+
+In terminal 1, from the repository root:
+
+```bash
+cd backend
+npm run dev
+```
+
+In terminal 2, from the repository root:
+
+```bash
+cd frontend
+npm run dev
+```
+
+- **Storefront**: http://localhost:5173
+- **Admin login**: http://localhost:5173/admin/login
+- **API check**: http://localhost:3001/api/products
+
+Use the email and password configured above to sign in. The backend creates `backend/data/skyscraper.db` and its tables automatically on first API access. A fresh database starts empty: add products under `/admin/products` and events under `/admin/events` before trying customer workflows. Uploaded images are stored in `backend/data/uploads/products` unless S3 is configured.
+
+If the storefront loads but API requests fail, check that the backend is running, `VITE_API_URL` points to port 3001, and `FRONTEND_URL` matches the browser's frontend origin. Keep port 5173 free so Vite does not switch to a different origin.
 
 ---
 
@@ -226,6 +275,8 @@ frontend/
 ```
 
 ### Available Scripts
+
+Run these commands from `frontend/`. Backend commands are `dev`, `build`, `start`, and `test`, run from `backend/`.
 
 ```bash
 # Development server
@@ -299,101 +350,121 @@ npm run format
 3. Export from `src/components/index.ts` if applicable
 4. Document props and events
 
-#### Working with State (Pinia)
-1. Create store in `src/stores/`
-2. Define state, getters, and actions
-3. Import in components using `useStore()`
 
 ---
 
 ## 🧪 Testing
 
-> **Status**: To be implemented in CSC 191
+Tests are already included. Run the following commands from the repository root unless a step says otherwise.
 
-### Testing Framework Strategy
-
-- **Unit Tests**: Vitest for component and utility testing
-- **E2E Tests**: Playwright for user workflow testing
-- **Component Testing**: Vue Test Utils for component testing
-
-### Running Tests
+### Backend Automated Tests
 
 ```bash
-# Run all tests
-npm run test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Generate coverage report
-npm run test:coverage
-
-# Run E2E tests
-npm run test:e2e
+npm --prefix backend test
 ```
 
-### Testing Checklist
+The [Node.js test suites](./backend/tests/) cover product APIs, reservations, admin login, event persistence, registration-link validation, and database migration. Database tests use temporary fixtures rather than the local application database.
 
-- [ ] Unit tests for new features
-- [ ] Component tests for Vue components
-- [ ] Integration tests for workflows
-- [ ] E2E tests for critical user paths
-- [ ] Accessibility testing (different devices)
-- [ ] Performance testing
+### Product System Tests (Playwright)
+
+After installing both applications' dependencies:
+
+```bash
+cd frontend
+npx playwright install firefox
+# Install Google Chrome separately if it is not already installed.
+npm run test:system
+npm run test:system:report
+```
+
+This suite starts its own frontend and backend on ports **5174** and **3101**, which must be free. It uses an isolated temporary database and test credentials. It checks product creation, editing, deletion, image uploads, public views, and input validation in Chrome and Firefox.
+
+See the [full test setup](./frontend/tests/system/README.md) and [recorded results](./docs/testing/SCRUM-174/report.md). The recorded run includes failures for exact validation-message requirements; read the linked report for the affected cases. These are historical results, not a claim that the current checkout passes. HTML reports, screenshots, JSON, and failure traces are generated locally.
+
+### Reservation and Catalog Browser Tests (Selenium)
+
+Start the local frontend and backend using the setup above. Add an available product and a sold-out product through the admin portal so both reservation paths can be exercised. Install Chrome and Firefox, then:
+
+```bash
+npm --prefix e2e ci
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your shell to match your local account, then run:
+
+```bash
+npm --prefix e2e test
+```
+
+`BASE_URL` defaults to `http://localhost:5173`; `BROWSERS` defaults to `chrome,firefox`. See the prerequisites in the [reservation suite](./e2e/reservations.e2e.js) and [product suite](./e2e/products.e2e.js). Run these against local test data because they create reservations. A saved [reservation report](./e2e/reservation-test-report.html) and [screenshots](./e2e/screenshots/) are included.
+
+### Frontend Checks and Additional Tests
+
+```bash
+npm --prefix frontend run type-check
+npm --prefix frontend run build
+```
+
+Additional Selenium scripts cover [admin login](./frontend/scripts/admin-login.e2e.mjs) and [events](./frontend/scripts/events-calendar.e2e.mjs). Their prerequisites and environment overrides are described in the scripts; saved results are available in the [login report](./frontend/test-reports/admin-login-report.md) and [events report](./frontend/test-reports/events-calendar-report.md). `npm test` inside `frontend/` runs the login suite only.
+
+### Manual Smoke Test
+
+1. Sign in at `/admin/login` and add a product with an image and positive stock.
+2. Find it at `/products` and open its detail page; confirm the price, image, and availability.
+3. Reserve it using valid contact details and find the reservation in `/admin/orders`.
+4. Try missing contact fields and an invalid phone number; verify the form prevents submission.
+5. Create an event in `/admin/events`, then verify its details and registration link at `/events`.
+6. Reload the pages to confirm persistence, then remove the test data through the admin portal.
 
 ---
 
 ## 🌐 Deployment
 
-> **Status**: To be completed in CSC 191
+The repository contains separate frontend and backend applications. The following describes building and serving them; hosting credentials and infrastructure must be supplied for your deployment.
 
-### Deployment Checklist
+### Build and Serve the Backend
 
-**Pre-Deployment**
-- [ ] All tests passing
-- [ ] Code review completed
-- [ ] Type checking successful
-- [ ] No linting errors
-- [ ] Environment variables configured
-- [ ] Database migrations run
+1. Install backend dependencies with `npm --prefix backend ci`.
+2. Configure the backend environment as described below.
+3. Build and start it:
 
-**Deployment Steps**
 ```bash
-# 1. Build the application
+cd backend
 npm run build
+npm run start
+```
 
-# 2. Preview the build locally
+The production Next.js server listens on port **3001**. Run it from `backend/`, behind an HTTPS reverse proxy or hosting service. Keep the process running with your host's process manager.
+
+### Build and Serve the Frontend
+
+Set `VITE_API_URL` in `frontend/.env.production` to the public HTTPS backend origin before building. Optionally set `VITE_GA_MEASUREMENT_ID` there as well. Frontend `VITE_` values are included in the browser bundle; never put secrets in them.
+
+```bash
+cd frontend
+npm ci
+npm run build
+# Optional local inspection of the built frontend:
 npm run preview
-
-# 3. Deploy to hosting platform
-# (Specific commands depend on your hosting choice)
 ```
 
-**Post-Deployment**
-- [ ] Verify functionality in production
-- [ ] Monitor error logs
-- [ ] Check performance metrics
-- [ ] Test critical user paths
-- [ ] Monitor for 24 hours
+Publish the generated `frontend/dist/` directory to your static host. Configure a fallback to `/index.html` for Vue Router routes such as `/products` and `/admin/login`. `npm run preview` is for inspecting the build locally; the backend must also be running.
 
-### Hosting Options (To be decided)
+### Backend Environment and Persistent Storage
 
-- **Vercel**: Recommended for Vue.js (free tier available)
-- **Netlify**: Alternative with generous free tier
-- **AWS Amplify**: Enterprise-grade solution (more costly)
-- **Docker + Custom Server**: Full control option
+| Setting / resource | Configuration |
+|--------------------|---------------|
+| `FRONTEND_URL` | Exact public frontend origin, used for CORS |
+| `ADMIN_EMAIL` | Staff login email |
+| `ADMIN_PASSWORD_HASH` | bcrypt hash of the deployment password; use the hash-generation step above |
+| `PUBLIC_API_URL` | Public HTTPS backend origin for locally stored image URLs, especially behind a proxy |
+| `AWS_REGION`, `AWS_S3_BUCKET` | Set both to enable S3 image uploads |
+| `AWS_S3_PUBLIC_URL` | Optional public bucket/CDN base URL used for saved image links |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials if using environment-based AWS authentication |
+| `backend/data/` | Writable persistent storage for SQLite and, without S3, uploaded images |
 
-### Environment Variables
+The current database implementation always uses a local SQLite file. Choose a backend host with a persistent writable disk and preserve/back up `backend/data/` across releases; ephemeral storage will lose application data. S3 moves product images only, not the database. When using S3, configure credentials with the required object permissions and ensure saved image URLs can be read by browsers. See [image-storage details](./backend/README.md).
 
-```env
-# .env.local (development)
-VITE_API_URL=http://localhost:3000
-VITE_ENV=development
-
-# .env.production
-VITE_API_URL=https://api.skyscrapercomics.com
-VITE_ENV=production
-```
+After deployment, check the public catalog, admin login, product image loading, a reservation, and an event registration link using the deployed frontend origin.
 
 ---
 
@@ -402,8 +473,8 @@ VITE_ENV=production
 ### Data Flow
 
 1. **User Interaction** → Vue Component triggers action
-2. **State Update** → Pinia store updates state
-3. **API Call** → Composable fetches data from backend
+2. **API Call** → The frontend API service sends a request to the Next.js backend
+3. **Persistence** → API routes read or update SQLite and store uploaded images locally or in S3
 4. **Response Handling** → State updates with response data
 5. **Component Update** → Vue re-renders with new data
 
@@ -411,7 +482,7 @@ VITE_ENV=production
 
 ![ERD Diagram](./assets/ERD.png)
 
-*To be updated with the final schema in CSC 191*
+The diagram is a design reference. See [backend/lib/db.ts](./backend/lib/db.ts) for the implemented tables and automatic schema updates.
 
 ## 🤝 Contributing
 
@@ -433,7 +504,7 @@ VITE_ENV=production
 
 ### Code Review Process
 
-1. **Automated Checks**: GitHub Actions verify code quality
+1. **Local Checks**: Run the relevant tests, type checking, and builds
 2. **Peer Review**: At least one team member reviews
 3. **Testing Verification**: Reviewer confirms test coverage
 4. **Merge**: PR merged after approval
@@ -450,18 +521,7 @@ VITE_ENV=production
 
 ### Design Resources
 - [Figma Design File](./figma-design/)
-- [Brand Guidelines](./assets/brand-guidelines.md) *(To be created)*
 - [Component Library](./frontend/src/components/)
-
----
-
-## 📊 Project Metrics
-
-### Development Progress
-- **Components**: 50+ Vue components
-- **Pages**: 8+ page templates
-- **Icons**: 100+ SVG icons included
-- **Type Coverage**: 95%+
 
 ---
 
@@ -485,14 +545,18 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Team
 
-**Skyscraper Comics Development Team**
-- Everyone Participates In Each Level of Development
-- Mustafa Hussein
-- Paul Younan
-- Josh Camarillo
-- Benjamin Chisum
-- Will Pham
-- Ethan Jordan
+**Skyscraper Comics Development Team** — all members participate across development areas.
+
+| Contributor | Contact |
+|-------------|---------|
+| Mustafa Hussein | [mustafahussein679@gmail.com](mailto:mustafahussein679@gmail.com) |
+| Paul Younan | [GitHub: Paulyounan1](https://github.com/Paulyounan1) |
+| Josh Camarillo | [j.camarillo1000@gmail.com](mailto:j.camarillo1000@gmail.com) |
+| Benjamin Chisum | [brchisum@csus.edu](mailto:brchisum@csus.edu) |
+| Will (William) Pham | [williamnpham@gmail.com](mailto:williamnpham@gmail.com) |
+| Ethan Jordan | [ethanjordan@csus.edu](mailto:ethanjordan@csus.edu) |
+
+Contributor contacts above are taken from the repository's commit history. For general project questions, use [GitHub Issues](https://github.com/mustafahussein04/Skyscraper-Comics/issues); the shop contact is listed below.
 
 ### Course Information
 - **Course**: CSC 191 - Senior Capstone Project
@@ -508,7 +572,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **GitHub Issues**: [Create an Issue](https://github.com/mustafahussein04/Skyscraper-Comics/issues)
 
 
-**Last Updated**: May 14, 2026  
+**Last Updated**: December 6, 2026
+
 **Status**: Under Development
 
 ---
