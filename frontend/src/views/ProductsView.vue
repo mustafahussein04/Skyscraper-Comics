@@ -149,21 +149,49 @@ const onReserved = async () => {
 }
 
 const searchQuery = ref('')
-const selectedFilter = ref(route.params.filter || 'All')
-watch(() => selectedFilter.value, (newFilter) => {
-    if (newFilter === 'All') {
-        router.push({ path: '/products' })
-    } else {
-        router.push({ path: `/products/${(newFilter as string).toLowerCase()}` })
-        selectedFilter.value = (newFilter as string) || 'All'
+// Keep display values Title-cased in state; the URL uses lowercase + encoded brand.
+const selectedFilter = ref(decodeTypeSegment((route.params.filter as string) || ''))
+const selectedSubFilter = ref(decodeBrandSegment((route.params.brand as string) || ''))
+
+function decodeTypeSegment(segment: string): string {
+    if (!segment) return 'All'
+    return segment.charAt(0).toUpperCase() + segment.slice(1)
+}
+
+function decodeBrandSegment(segment: string): string {
+    if (!segment) return 'All'
+    return decodeURIComponent(segment)
+}
+
+function encodeBrandSegment(brand: string): string {
+    return encodeURIComponent(brand)
+}
+
+function syncUrlFromState() {
+    const type = (selectedFilter.value as string).toLowerCase()
+    const brand = selectedSubFilter.value
+    let path = '/products'
+    if (type && type !== 'all') {
+        path += `/${type}`
+        if (brand && brand !== 'All') path += `/${encodeBrandSegment(brand)}`
     }
+    if (path !== route.path) router.push({ path })
+}
+
+// Top-level filter changes: clear brand sub-filter and update the URL
+watch(() => selectedFilter.value, (newFilter, oldFilter) => {
+    if (newFilter !== oldFilter) selectedSubFilter.value = 'All'
+    syncUrlFromState()
 })
-// Code provided by Google Gemini, to make sure that using back and forward buttons in the browser will update the selectedFilter value accordingly
-watch(() => route.params.filter, (newUrlFilter) => {
-  selectedFilter.value = (newUrlFilter as string) || 'All'
+
+// Brand sub-filter changes: update the URL
+watch(() => selectedSubFilter.value, syncUrlFromState)
+
+// Keep state in sync with the URL (back/forward buttons, deep links)
+watch(() => [route.params.filter, route.params.brand] as const, ([newType, newBrand]) => {
+    selectedFilter.value = decodeTypeSegment((newType as string) || '')
+    selectedSubFilter.value = decodeBrandSegment((newBrand as string) || '')
 })
-// End of code provided by Google Gemini
-const selectedSubFilter = ref('All')
 const productList = ref<Product[]>([])
 const loading = ref(true)
 const errorMessage = ref('')

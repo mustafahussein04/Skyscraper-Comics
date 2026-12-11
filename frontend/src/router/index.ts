@@ -36,7 +36,7 @@ const router = createRouter({
           },
         },
         {
-          path: 'products/:filter?',
+          path: 'products/:filter?/:brand?',
           name: 'Products',
           component: () => import('../views/ProductsView.vue'),
           props: {},
