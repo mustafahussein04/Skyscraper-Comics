@@ -207,6 +207,12 @@ const router = createRouter({
           component: () => import('../views/admin/AdminCustomersPage.vue'),
           meta: { title: 'Customers' },
         },
+        {
+          path: 'homepage',
+          name: 'Admin Home Page',
+          component: () => import('../views/admin/AdminHomePage.vue'),
+          meta: { title: 'Home Page' },
+        },
       ],
     },
     {

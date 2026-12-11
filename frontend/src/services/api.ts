@@ -93,3 +93,18 @@ export const adminLogin = (email: string, password: string) =>
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })
+
+// ── Site Settings ─────────────────────────────────────────────────────────────
+
+export type SiteSettings = Record<string, string>
+
+export const getSettings = () => request<SiteSettings>('/api/settings')
+
+export const updateSettings = (updates: Partial<SiteSettings>) =>
+  request<SiteSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(updates) })
+
+export const uploadSettingImage = (file: File) => {
+  const form = new FormData()
+  form.append('image', file)
+  return request<{ url: string }>('/api/settings/image', { method: 'POST', body: form })
+}

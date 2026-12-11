@@ -100,6 +100,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   CalendarDays,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -119,6 +120,7 @@ const navigationItems = [
   { label: 'Orders', path: '/admin/orders', icon: ShoppingCart },
   { label: 'Events', path: '/admin/events', icon: CalendarDays },
   { label: 'Customers', path: '/admin/customers', icon: Users },
+  { label: 'Home Page', path: '/admin/homepage', icon: Home },
 ]
 
 const currentPageTitle = computed(() => String(route.meta.title ?? 'Dashboard'))

@@ -1,7 +1,36 @@
 <template>
   <div>
 
-    <!-- Hero Banner -->
+    <!-- Promo Banner (admin-customizable, TCGplayer-style strip) -->
+    <section
+      v-if="settings.promo_banner_enabled === 'true'"
+      class="relative overflow-hidden bg-black text-white"
+      :style="settings.promo_banner_image ? { backgroundImage: `url(${settings.promo_banner_image})`, backgroundSize: 'cover', backgroundPosition: 'center right' } : {}"
+    >
+      <!-- Dark gradient on the left half so the text stays legible over any image -->
+      <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+
+      <div class="relative max-w-6xl mx-auto px-6 py-10 sm:py-14">
+        <p v-if="settings.promo_banner_eyebrow" class="text-emerald-400 text-xs sm:text-sm font-bold tracking-widest mb-3">
+          {{ settings.promo_banner_eyebrow }}
+        </p>
+        <h2 v-if="settings.promo_banner_title" class="text-3xl sm:text-5xl font-extrabold leading-tight max-w-xl">
+          {{ settings.promo_banner_title }}
+        </h2>
+        <p v-if="settings.promo_banner_subtitle" class="mt-2 text-sm sm:text-base text-gray-200">
+          {{ settings.promo_banner_subtitle }}
+        </p>
+        <a
+          v-if="settings.promo_banner_cta_text && settings.promo_banner_cta_url"
+          :href="settings.promo_banner_cta_url"
+          class="mt-6 inline-block bg-emerald-400 hover:bg-emerald-300 text-black font-semibold px-6 py-2 rounded-md transition-colors"
+        >
+          {{ settings.promo_banner_cta_text }}
+        </a>
+      </div>
+    </section>
+
+    <!-- Hero Banner (default, non-customizable) -->
     <section class="bg-blue-950 text-white px-6 py-24">
       <div class="max-w-5xl mx-auto">
         <h1 class="text-5xl font-bold mb-4">Welcome to Skyscraper Comics</h1>
@@ -174,12 +203,16 @@
 import { RouterLink } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { getEvents } from '@/services/api'
+import { useSiteSettings } from '@/composables/useSiteSettings'
 import type { AdminEvent } from '@/types/event'
 
 const loading = ref(true)
 const rawEvents = ref<AdminEvent[]>([])
 
+const { settings, load: loadSettings } = useSiteSettings()
+
 onMounted(async () => {
+  void loadSettings()
   try {
     rawEvents.value = await getEvents()
   } finally {

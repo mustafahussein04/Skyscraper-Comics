@@ -62,6 +62,10 @@ async function initSchema(): Promise<void> {
       event_title TEXT NOT NULL,
       clicked_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    );
   `)
 
   // Upgrade existing databases without changing existing event data.

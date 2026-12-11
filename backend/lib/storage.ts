@@ -7,6 +7,7 @@ export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024
 export const PRODUCT_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 const localImageDirectory = path.join(process.cwd(), 'data', 'uploads', 'products')
+const settingsImageDirectory = path.join(process.cwd(), 'data', 'uploads', 'settings')
 
 function s3Client() {
   const region = process.env.AWS_REGION
@@ -81,6 +82,34 @@ export async function deleteProductImage(image: string | null | undefined) {
 export function localProductImagePath(fileName: string) {
   if (!fileName || fileName !== path.basename(fileName)) return null
   return path.join(localImageDirectory, fileName)
+}
+
+export function localSettingImagePath(fileName: string) {
+  if (!fileName || fileName !== path.basename(fileName)) return null
+  return path.join(settingsImageDirectory, fileName)
+}
+
+export async function storeSettingImage(file: File, requestOrigin: string) {
+  const key = `settings/${crypto.randomUUID()}.${extensionForType(file.type)}`
+  const body = Buffer.from(await file.arrayBuffer())
+  const client = s3Client()
+
+  if (client) {
+    const bucket = process.env.AWS_S3_BUCKET!
+    await client.send(new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentType: file.type,
+    }))
+    const publicBase = process.env.AWS_S3_PUBLIC_URL ?? `https://${bucket}.s3.${process.env.AWS_REGION}.amazonaws.com`
+    return { key, url: `${publicBase.replace(/\/$/, '')}/${key}` }
+  }
+
+  const localKey = key.replace(/^settings\//, '')
+  await fs.mkdir(settingsImageDirectory, { recursive: true })
+  await fs.writeFile(path.join(settingsImageDirectory, localKey), body)
+  return { key, url: `${requestOrigin}/api/uploads/settings/${localKey}` }
 }
 
 export function mimeTypeForImage(fileName: string) {
