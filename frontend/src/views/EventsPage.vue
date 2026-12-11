@@ -2,16 +2,16 @@
   <div class="min-h-screen bg-white">
 
     <!-- Page Header -->
-    <div class="px-6 pt-10 pb-6 max-w-screen-xl mx-auto">
-      <h1 class="text-4xl font-bold text-gray-900 mb-1">Events Calendar</h1>
+    <div class="px-4 sm:px-6 pt-8 sm:pt-10 pb-6 max-w-screen-xl mx-auto">
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">Events Calendar</h1>
       <p class="text-blue-600 text-sm">Join us for tournaments, game nights, and special events</p>
     </div>
 
     <!-- Two-row layout: calendar & upcoming events top, event category filtering bottom -->
-    <div class="max-w-screen-xl mx-auto px-6 pb-16">
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 pb-16">
 
-      <!-- Two-column layout: calendar left, upcoming events right -->
-      <div class="flex gap-8 items-start">
+      <!-- Stacks on mobile, side-by-side on lg+ -->
+      <div class="flex flex-col gap-6 lg:flex-row lg:gap-8 lg:items-start">
 
         <!-- Calendar column: the legend lives inside it, so its right edge aligns with the calendar's -->
         <div class="flex-1 min-w-0">
@@ -38,7 +38,12 @@
                 <ChevronRight class="w-5 h-5" />
               </button>
             </div>
-            <FullCalendar ref="calendarRef" :options="calendarOptions" />
+            <div class="overflow-x-auto">
+              <!-- Minimum width keeps the 7 day columns legible; users can pan on narrow screens -->
+              <div class="min-w-[560px]">
+                <FullCalendar ref="calendarRef" :options="calendarOptions" />
+              </div>
+            </div>
           </div>
 
           <!-- Category filters -->
@@ -75,7 +80,7 @@
         </div>
 
         <!-- Sidebar column: the day/upcoming box, with the admin button beneath it -->
-        <div class="w-72 flex-shrink-0 flex flex-col gap-4">
+        <div class="w-full lg:w-72 lg:flex-shrink-0 flex flex-col gap-4">
 
           <!-- Sidebar: toggles between Upcoming Events and Day Events -->
           <div class="border border-gray-200 rounded-lg p-5 overflow-y-auto max-h-[720px]">
