@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject, toObjects } from '@/lib/db'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 
 interface DbProduct { id: number; name: string; stock: number }
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
 function generateConfirmationNumber(): string {
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     args: [search, `%${search}%`],
   })
 
-  return NextResponse.json(toObjects(rs), { headers: corsHeaders })
+  return NextResponse.json(toObjects(rs), { headers: headersFor(request) })
 }
 
 export async function POST(request: NextRequest) {
@@ -48,10 +48,10 @@ export async function POST(request: NextRequest) {
     await db.execute({ sql: 'SELECT * FROM products WHERE id = ?', args: [productId] })
   )
   if (!product) {
-    return NextResponse.json({ success: false, message: 'Product not found.' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ success: false, message: 'Product not found.' }, { status: 404, headers: headersFor(request) })
   }
   if (product.stock <= 0) {
-    return NextResponse.json({ success: false, message: 'This item is sold out.' }, { headers: corsHeaders })
+    return NextResponse.json({ success: false, message: 'This item is sold out.' }, { headers: headersFor(request) })
   }
 
   // Generate unique confirmation number
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     if (!existing) { confirmationNumber = candidate; break }
   }
   if (!confirmationNumber) {
-    return NextResponse.json({ success: false, message: 'Could not generate confirmation number. Try again.' }, { status: 500, headers: corsHeaders })
+    return NextResponse.json({ success: false, message: 'Could not generate confirmation number. Try again.' }, { status: 500, headers: headersFor(request) })
   }
 
   const now = new Date()
@@ -85,5 +85,5 @@ export async function POST(request: NextRequest) {
     confirmationNumber,
     productName: product.name,
     expiresAt,
-  }, { headers: corsHeaders })
+  }, { headers: headersFor(request) })
 }

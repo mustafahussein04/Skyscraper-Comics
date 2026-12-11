@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject, toObjects } from '@/lib/db'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 import { parseProductInput, validateProduct } from '@/lib/product-input'
 import { publicOrigin, storeProductImage, validateProductImage } from '@/lib/storage'
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
 export async function GET(request: NextRequest) {
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   }
 
   const rs = await db.execute({ sql, args })
-  return NextResponse.json(toObjects(rs), { headers: corsHeaders })
+  return NextResponse.json(toObjects(rs), { headers: headersFor(request) })
 }
 
 export async function POST(request: NextRequest) {
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   const input = await parseProductInput(request)
   const validationError = validateProduct(input) ?? validateProductImage(input.imageFile)
   if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 400, headers: corsHeaders })
+    return NextResponse.json({ error: validationError }, { status: 400, headers: headersFor(request) })
   }
 
   const image = input.imageFile
@@ -53,5 +53,5 @@ export async function POST(request: NextRequest) {
   })
 
   const product = toObject(await db.execute({ sql: 'SELECT * FROM products WHERE id = ?', args: [Number(rs.lastInsertRowid)] }))
-  return NextResponse.json(product, { status: 201, headers: corsHeaders })
+  return NextResponse.json(product, { status: 201, headers: headersFor(request) })
 }

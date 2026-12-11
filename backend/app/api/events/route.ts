@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject, toObjects } from '@/lib/db'
 import { isValidRegistrationLink } from '@/lib/registrationLink'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const db = await getClient()
   const rs = await db.execute('SELECT * FROM events ORDER BY date ASC')
-  return NextResponse.json(toObjects(rs), { headers: corsHeaders })
+  return NextResponse.json(toObjects(rs), { headers: headersFor(request) })
 }
 
 export async function POST(request: NextRequest) {
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   if (!isValidRegistrationLink(link)) {
     return NextResponse.json(
       { error: 'Enter a valid Registration Link starting with http:// or https://.' },
-      { status: 400, headers: corsHeaders },
+      { status: 400, headers: headersFor(request) },
     )
   }
 
@@ -31,5 +31,5 @@ export async function POST(request: NextRequest) {
   })
 
   const event = toObject(await db.execute({ sql: 'SELECT * FROM events WHERE id = ?', args: [Number(rs.lastInsertRowid)] }))
-  return NextResponse.json(event, { status: 201, headers: corsHeaders })
+  return NextResponse.json(event, { status: 201, headers: headersFor(request) })
 }

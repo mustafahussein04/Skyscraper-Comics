@@ -1,23 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject } from '@/lib/db'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 import { parseProductInput, validateProduct } from '@/lib/product-input'
 import { deleteProductImage, publicOrigin, storeProductImage, validateProductImage } from '@/lib/storage'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
-export async function GET(_: NextRequest, { params }: RouteContext) {
+export async function GET(request: NextRequest, { params }: RouteContext) {
   const { id } = await params
   const db = await getClient()
   const product = toObject(await db.execute({ sql: 'SELECT * FROM products WHERE id = ?', args: [id] }))
   if (!product) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: headersFor(request) })
   }
-  return NextResponse.json(product, { headers: corsHeaders })
+  return NextResponse.json(product, { headers: headersFor(request) })
 }
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
@@ -26,12 +26,12 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
   const input = await parseProductInput(request)
   const validationError = validateProduct(input) ?? validateProductImage(input.imageFile)
   if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 400, headers: corsHeaders })
+    return NextResponse.json({ error: validationError }, { status: 400, headers: headersFor(request) })
   }
 
   const existing = toObject<{ id: number; image: string }>(await db.execute({ sql: 'SELECT id, image FROM products WHERE id = ?', args: [id] }))
   if (!existing) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: headersFor(request) })
   }
 
   const uploaded = input.imageFile
@@ -54,17 +54,17 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
   }
 
   const updated = toObject(await db.execute({ sql: 'SELECT * FROM products WHERE id = ?', args: [id] }))
-  return NextResponse.json(updated, { headers: corsHeaders })
+  return NextResponse.json(updated, { headers: headersFor(request) })
 }
 
-export async function DELETE(_: NextRequest, { params }: RouteContext) {
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const { id } = await params
   const db = await getClient()
   const existing = toObject<{ id: number; image: string }>(await db.execute({ sql: 'SELECT id, image FROM products WHERE id = ?', args: [id] }))
   if (!existing) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Product not found' }, { status: 404, headers: headersFor(request) })
   }
   await db.execute({ sql: 'DELETE FROM products WHERE id = ?', args: [id] })
   await deleteProductImage(existing.image)
-  return NextResponse.json({ success: true }, { headers: corsHeaders })
+  return NextResponse.json({ success: true }, { headers: headersFor(request) })
 }

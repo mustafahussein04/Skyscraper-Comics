@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject } from '@/lib/db'
 import { isValidRegistrationLink } from '@/lib/registrationLink'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
-export async function GET(_: NextRequest, { params }: RouteContext) {
+export async function GET(request: NextRequest, { params }: RouteContext) {
   const { id } = await params
   const db = await getClient()
   const event = toObject(await db.execute({ sql: 'SELECT * FROM events WHERE id = ?', args: [id] }))
   if (!event) {
-    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: headersFor(request) })
   }
-  return NextResponse.json(event, { headers: corsHeaders })
+  return NextResponse.json(event, { headers: headersFor(request) })
 }
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
@@ -28,13 +28,13 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
   if (!isValidRegistrationLink(link)) {
     return NextResponse.json(
       { error: 'Enter a valid Registration Link starting with http:// or https://.' },
-      { status: 400, headers: corsHeaders },
+      { status: 400, headers: headersFor(request) },
     )
   }
 
   const existing = toObject(await db.execute({ sql: 'SELECT id FROM events WHERE id = ?', args: [id] }))
   if (!existing) {
-    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: headersFor(request) })
   }
 
   await db.execute({
@@ -43,16 +43,16 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
   })
 
   const updated = toObject(await db.execute({ sql: 'SELECT * FROM events WHERE id = ?', args: [id] }))
-  return NextResponse.json(updated, { headers: corsHeaders })
+  return NextResponse.json(updated, { headers: headersFor(request) })
 }
 
-export async function DELETE(_: NextRequest, { params }: RouteContext) {
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const { id } = await params
   const db = await getClient()
   const existing = toObject(await db.execute({ sql: 'SELECT id FROM events WHERE id = ?', args: [id] }))
   if (!existing) {
-    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: corsHeaders })
+    return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: headersFor(request) })
   }
   await db.execute({ sql: 'DELETE FROM events WHERE id = ?', args: [id] })
-  return NextResponse.json({ success: true }, { headers: corsHeaders })
+  return NextResponse.json({ success: true }, { headers: headersFor(request) })
 }

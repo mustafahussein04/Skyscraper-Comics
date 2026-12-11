@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObjects } from '@/lib/db'
-import { corsHeaders, handleOptions } from '@/lib/cors'
+import { headersFor, handleOptions } from '@/lib/cors'
 
-export function OPTIONS() {
-  return handleOptions()
+export function OPTIONS(request: NextRequest) {
+  return handleOptions(request)
 }
 
 // GET /api/analytics — summary stats for the admin Customers dashboard
-export async function GET() {
+export async function GET(request: NextRequest) {
   const db = await getClient()
 
   const [visitsRs, avgRs, reservationsRs, clicksRs, topPagesRs, recentRs] = await Promise.all([
@@ -37,7 +37,7 @@ export async function GET() {
     eventLinkClicks:   Number(clicksRs.rows[0][0] ?? 0),
     topPages:          toObjects<{ path: string; visits: number }>(topPagesRs),
     recentVisits:      toObjects<{ path: string; duration_seconds: number; visited_at: string }>(recentRs),
-  }, { headers: corsHeaders })
+  }, { headers: headersFor(request) })
 }
 
 // POST /api/analytics — record a page visit or event link click
@@ -47,22 +47,22 @@ export async function POST(request: NextRequest) {
 
   if (body.type === 'event_click') {
     if (!body.eventTitle) {
-      return NextResponse.json({ error: 'eventTitle required' }, { status: 400, headers: corsHeaders })
+      return NextResponse.json({ error: 'eventTitle required' }, { status: 400, headers: headersFor(request) })
     }
     await db.execute({
       sql: 'INSERT INTO event_link_clicks (event_title, clicked_at) VALUES (?, ?)',
       args: [String(body.eventTitle), new Date().toISOString()],
     })
-    return NextResponse.json({ ok: true }, { headers: corsHeaders })
+    return NextResponse.json({ ok: true }, { headers: headersFor(request) })
   }
 
   // Default: page visit
   if (!body.path) {
-    return NextResponse.json({ error: 'path required' }, { status: 400, headers: corsHeaders })
+    return NextResponse.json({ error: 'path required' }, { status: 400, headers: headersFor(request) })
   }
   await db.execute({
     sql: 'INSERT INTO page_visits (path, duration_seconds, visited_at) VALUES (?, ?, ?)',
     args: [String(body.path), Math.max(0, Math.round(Number(body.duration ?? 0))), new Date().toISOString()],
   })
-  return NextResponse.json({ ok: true }, { headers: corsHeaders })
+  return NextResponse.json({ ok: true }, { headers: headersFor(request) })
 }
