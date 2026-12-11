@@ -3,10 +3,24 @@
 
     <!-- Header -->
     <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-      <p class="text-sm font-semibold uppercase tracking-widest text-violet-600">Management area</p>
-      <h2 class="mt-2 text-3xl font-bold text-gray-900">Products</h2>
-      <p class="mt-3 max-w-2xl text-gray-600">Manage the comic book and trading card catalog from this area.</p>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-widest text-violet-600">Management area</p>
+          <h2 class="mt-2 text-3xl font-bold text-gray-900">Products</h2>
+          <p class="mt-3 max-w-2xl text-gray-600">Manage the comic book and trading card catalog from this area.</p>
+        </div>
+        <button
+          type="button"
+          class="shrink-0 inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+          @click="showCustomizeModal = true"
+        >
+          <Settings class="h-4 w-4" />
+          Customize
+        </button>
+      </div>
     </div>
+
+    <CustomizeProductsModal v-if="showCustomizeModal" @close="showCustomizeModal = false" @changed="loadCatalogTaxonomy" />
 
     <!-- Add New Product form -->
     <div v-if="showAddForm" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
@@ -46,24 +60,26 @@
               id="prod-type"
               v-model="form.type"
               required
-              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 capitalize outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+              @change="form.brand = ''"
             >
               <option value="">Select a type</option>
-              <option value="comics">Comics</option>
-              <option value="tcg">TCG</option>
+              <option v-for="t in productTypes" :key="t.id" :value="t.name" class="capitalize">{{ t.name }}</option>
             </select>
           </div>
 
           <div>
             <label for="prod-brand" class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-            <input
+            <select
               id="prod-brand"
               v-model="form.brand"
-              type="text"
               required
-              placeholder="e.g. Marvel, Pokemon"
-              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-            />
+              :disabled="!form.type"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100 disabled:bg-gray-50 disabled:text-gray-400"
+            >
+              <option value="">{{ form.type ? 'Select a brand' : 'Choose a type first' }}</option>
+              <option v-for="b in brandsForSelectedType" :key="b.id" :value="b.name">{{ b.name }}</option>
+            </select>
           </div>
 
           <div>
@@ -189,23 +205,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Plus } from 'lucide-vue-next'
+import { computed, ref, onMounted } from 'vue'
+import { Plus, Settings } from 'lucide-vue-next'
 import type { Product } from '@/types/product'
-import { getProducts, createProduct, updateProduct, deleteProduct } from '@/services/api'
+import {
+  getProducts, createProduct, updateProduct, deleteProduct,
+  getProductTypes, getProductBrands,
+  type ProductType, type ProductBrand,
+} from '@/services/api'
 import AdminEditProduct from '@/components/admin/AdminEditProduct.vue'
 import AdminDeleteProduct from '@/components/admin/AdminDeleteProduct.vue'
+import CustomizeProductsModal from '@/components/admin/CustomizeProductsModal.vue'
 
 const showAddForm = ref(false)
+const showCustomizeModal = ref(false)
 const successMessage = ref('')
 const errorMessage = ref('')
 const saving = ref(false)
 const loading = ref(true)
 const products = ref<Product[]>([])
+const productTypes = ref<ProductType[]>([])
+const productBrands = ref<ProductBrand[]>([])
+
+const brandsForSelectedType = computed(() =>
+  productBrands.value.filter(b => b.type_name === form.value.type),
+)
+
+async function loadCatalogTaxonomy() {
+  try {
+    const [types, brands] = await Promise.all([getProductTypes(), getProductBrands()])
+    productTypes.value = types
+    productBrands.value = brands
+  } catch {
+    // leave dropdowns empty; errorMessage already handled for the products load
+  }
+}
 
 onMounted(async () => {
   try {
-    products.value = await getProducts()
+    await Promise.all([
+      getProducts().then(p => (products.value = p)),
+      loadCatalogTaxonomy(),
+    ])
   } catch {
     errorMessage.value = 'Failed to load products. Is the backend running?'
   } finally {
@@ -216,7 +257,7 @@ onMounted(async () => {
 const emptyForm = () => ({
   name: '',
   price: '',
-  type: '' as '' | 'comics' | 'tcg',
+  type: '',
   brand: '',
   stock: '',
   description: '',
@@ -247,7 +288,7 @@ const handleAddProduct = async () => {
     return
   }
   if (!type) {
-    errorMessage.value = 'Type must be Comics or TCG.'
+    errorMessage.value = 'Type is required.'
     return
   }
   if (!brand.trim()) {

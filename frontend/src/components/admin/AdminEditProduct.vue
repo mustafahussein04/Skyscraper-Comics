@@ -22,23 +22,27 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Brand</label>
-                    <input 
-                        v-model="form.brand" 
-                        type="text" 
-                        class="w-full rounded-lg border border-black-300 px-3 py-2 text-sm text-black-800 focus:border-blue-500 focus:outline-none"
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Type</label>
+                    <select
+                        v-model="form.type"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 capitalize focus:border-blue-500 focus:outline-none"
                         required
-                    />
+                        @change="form.brand = ''"
+                    >
+                        <option value="">Select a type</option>
+                        <option v-for="t in productTypes" :key="t.id" :value="t.name" class="capitalize">{{ t.name }}</option>
+                    </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Type</label>
-                    <select 
-                        v-model="form.type" 
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Brand</label>
+                    <select
+                        v-model="form.brand"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+                        :disabled="!form.type"
                         required
                     >
-                        <option value="comics">comics</option>
-                        <option value="tcg">tcg</option>
+                        <option value="">{{ form.type ? 'Select a brand' : 'Choose a type first' }}</option>
+                        <option v-for="b in brandsForSelectedType" :key="b.id" :value="b.name">{{ b.name }}</option>
                     </select>
                 </div>
                 <div>
@@ -107,8 +111,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import type { Product } from '../../types/product'; 
+import { computed, onMounted, ref, watch } from 'vue';
+import type { Product } from '../../types/product';
+import { getProductTypes, getProductBrands, type ProductType, type ProductBrand } from '@/services/api';
+
+const productTypes = ref<ProductType[]>([]);
+const productBrands = ref<ProductBrand[]>([]);
+
+const brandsForSelectedType = computed(() =>
+    productBrands.value.filter(b => b.type_name === form.value.type),
+);
+
+onMounted(async () => {
+    try {
+        const [types, brands] = await Promise.all([getProductTypes(), getProductBrands()]);
+        productTypes.value = types;
+        productBrands.value = brands;
+    } catch {
+        // dropdowns stay empty; admin can still cancel
+    }
+});
 
 const props = defineProps<{
     product: Product

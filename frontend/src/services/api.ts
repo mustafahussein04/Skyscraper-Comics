@@ -108,3 +108,27 @@ export const uploadSettingImage = (file: File) => {
   form.append('image', file)
   return request<{ url: string }>('/api/settings/image', { method: 'POST', body: form })
 }
+
+// ── Product taxonomy (admin-managed) ─────────────────────────────────────────
+
+export type ProductType = { id: number; name: string }
+export type ProductBrand = { id: number; name: string; type_name: string }
+
+export const getProductTypes = () => request<ProductType[]>('/api/product-types')
+
+export const createProductType = (name: string) =>
+  request<ProductType>('/api/product-types', { method: 'POST', body: JSON.stringify({ name }) })
+
+export const deleteProductType = (id: number) =>
+  request<{ success: boolean }>(`/api/product-types/${id}`, { method: 'DELETE' })
+
+export const getProductBrands = (typeName?: string) => {
+  const qs = typeName ? `?type=${encodeURIComponent(typeName)}` : ''
+  return request<ProductBrand[]>(`/api/product-brands${qs}`)
+}
+
+export const createProductBrand = (name: string, type_name: string) =>
+  request<ProductBrand>('/api/product-brands', { method: 'POST', body: JSON.stringify({ name, type_name }) })
+
+export const deleteProductBrand = (id: number) =>
+  request<{ success: boolean }>(`/api/product-brands/${id}`, { method: 'DELETE' })

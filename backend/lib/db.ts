@@ -66,7 +66,33 @@ async function initSchema(): Promise<void> {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL DEFAULT ''
     );
+    CREATE TABLE IF NOT EXISTS product_types (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS product_brands (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      type_name TEXT NOT NULL,
+      UNIQUE (name, type_name)
+    );
   `)
+
+  // Seed baseline catalog taxonomy on first boot so dropdowns aren't empty
+  const typeCount = await client.execute('SELECT COUNT(*) AS n FROM product_types')
+  if (Number(typeCount.rows[0][0]) === 0) {
+    await client.executeMultiple(`
+      INSERT INTO product_types (name) VALUES ('comics'), ('tcg');
+      INSERT INTO product_brands (name, type_name) VALUES
+        ('Marvel', 'comics'),
+        ('DC', 'comics'),
+        ('Image', 'comics'),
+        ('Dark Horse', 'comics'),
+        ('Pokemon', 'tcg'),
+        ('Yu-Gi-Oh!', 'tcg'),
+        ('Magic: The Gathering', 'tcg');
+    `)
+  }
 
   // Upgrade existing databases without changing existing event data.
   const columns = await client.execute('PRAGMA table_info(events)')

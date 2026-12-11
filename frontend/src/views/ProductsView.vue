@@ -133,7 +133,7 @@ import type { Product } from '@/types/product'
 import ProductCard from '@/components/products/ProductCard.vue'
 import ReserveModal from '@/components/products/ReserveModal.vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getProducts } from '@/services/api'
+import { getProducts, getProductTypes, getProductBrands, type ProductType, type ProductBrand } from '@/services/api'
 import { productAnalyticsParams, trackEvent } from '@/composables/useAnalytics'
 
 const route = useRoute()
@@ -168,9 +168,19 @@ const productList = ref<Product[]>([])
 const loading = ref(true)
 const errorMessage = ref('')
 
+const productTypes = ref<ProductType[]>([])
+const productBrands = ref<ProductBrand[]>([])
+
 onMounted(async () => {
     try {
-        productList.value = await getProducts()
+        const [prods, types, brands] = await Promise.all([
+            getProducts(),
+            getProductTypes().catch(() => []),
+            getProductBrands().catch(() => []),
+        ])
+        productList.value = prods
+        productTypes.value = types
+        productBrands.value = brands
     } catch (error) {
         errorMessage.value = error instanceof Error ? error.message : 'Failed to load products.'
     } finally {
@@ -178,18 +188,18 @@ onMounted(async () => {
     }
 })
 
-const productsFilters = ['All', 'Comics', 'TCG']
-const comicsFilters = ['All', 'Marvel', 'DC', 'Image', 'Dark Horse']
-const tcgFilters = ['All', 'Pokémon','Yu-Gi-Oh!', 'Magic: The Gathering']
+// Filter buttons are built from the live admin-managed taxonomy. Display is
+// title-case for user-friendliness; comparisons still use the lowercase name
+// that products are tagged with in the database.
+const productsFilters = computed<string[]>(() => [
+    'All',
+    ...productTypes.value.map(t => t.name.charAt(0).toUpperCase() + t.name.slice(1)),
+])
 
-const currentSubFilters = computed(() => {
-  if ((selectedFilter.value as string).toLowerCase() === 'comics') {
-    return comicsFilters
-  } else if ((selectedFilter.value as string).toLowerCase() === 'tcg') {
-    return tcgFilters
-  } else {
-    return []
-  }
+const currentSubFilters = computed<string[]>(() => {
+    const currentType = (selectedFilter.value as string).toLowerCase()
+    if (currentType === 'all') return []
+    return ['All', ...productBrands.value.filter(b => b.type_name === currentType).map(b => b.name)]
 })
 
 const filteredProducts = computed(() => {
@@ -197,8 +207,6 @@ const filteredProducts = computed(() => {
         const matchesType = p.type === (selectedFilter.value as string).toLowerCase() || selectedFilter.value === 'All'
         const matchesBrand = p.brand === selectedSubFilter.value || selectedSubFilter.value === 'All'
         const matchesSearch = p.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-
-        if (selectedSubFilter.value === 'Pokémon') selectedSubFilter.value = 'Pokemon'    // looks for products with brand: 'Pokemon' so that products.brand can have 'Pokemon' instead of 'Pokémon'
         return matchesType && matchesBrand && matchesSearch
     })
 })
