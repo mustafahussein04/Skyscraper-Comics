@@ -62,8 +62,14 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Background image</label>
-          <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-sm" @change="onImagePicked" />
-          <p class="mt-1 text-xs text-gray-400">JPG, PNG, or WEBP, max 5 MB. Replaces the current image on save.</p>
+          <input
+            ref="fileInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-800 file:cursor-pointer"
+            @change="onImagePicked"
+          />
+          <p class="mt-1 text-xs text-gray-400">JPG, PNG, or WEBP. Replaces the current image on save.</p>
         </div>
       </div>
 

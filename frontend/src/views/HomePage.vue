@@ -30,8 +30,8 @@
       </div>
     </section>
 
-    <!-- Hero Banner (default, non-customizable) -->
-    <section class="bg-blue-950 text-white px-6 py-24">
+    <!-- Hero Banner (default, non-customizable) — hidden when the admin promo banner is enabled -->
+    <section v-if="settings.promo_banner_enabled !== 'true'" class="bg-blue-950 text-white px-6 py-24">
       <div class="max-w-5xl mx-auto">
         <h1 class="text-5xl font-bold mb-4">Welcome to Skyscraper Comics</h1>
         <p class="text-lg mb-8 text-gray-300 max-w-xl">

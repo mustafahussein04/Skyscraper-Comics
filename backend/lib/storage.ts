@@ -4,6 +4,7 @@ import path from 'path'
 import crypto from 'crypto'
 
 export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024
+export const MAX_SETTING_IMAGE_BYTES = 20 * 1024 * 1024
 export const PRODUCT_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 const localImageDirectory = path.join(process.cwd(), 'data', 'uploads', 'products')
@@ -23,6 +24,13 @@ export function validateProductImage(file: File | null): string | null {
   if (!file || file.size === 0) return null
   if (!PRODUCT_IMAGE_TYPES.has(file.type)) return 'Product image must be a JPG, PNG, or WEBP file.'
   if (file.size > MAX_PRODUCT_IMAGE_BYTES) return 'Product image must be 5 MB or smaller.'
+  return null
+}
+
+export function validateSettingImage(file: File | null): string | null {
+  if (!file || file.size === 0) return null
+  if (!PRODUCT_IMAGE_TYPES.has(file.type)) return 'Image must be a JPG, PNG, or WEBP file.'
+  if (file.size > MAX_SETTING_IMAGE_BYTES) return 'Image must be 20 MB or smaller.'
   return null
 }
 
