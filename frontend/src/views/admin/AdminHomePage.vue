@@ -96,6 +96,17 @@
       </div>
     </div>
 
+    <!-- Crop modal -->
+    <ImageCropModal
+      v-if="pendingImagePreview"
+      :image-url="pendingImagePreview"
+      :aspect-ratio="6 / 1"
+      :output-width="1920"
+      :output-height="320"
+      @cancel="closeCropModal"
+      @confirm="onCropConfirmed"
+    />
+
     <!-- Footer -->
     <div v-if="!loading" class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
       <div>
@@ -172,6 +183,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { getSettings, updateSettings, uploadSettingImage, type SiteSettings } from '@/services/api'
 import { useSiteSettings } from '@/composables/useSiteSettings'
+import ImageCropModal from '@/components/admin/ImageCropModal.vue'
 
 const loading = ref(true)
 const saving = ref(false)
@@ -181,6 +193,10 @@ const fileInput = ref<HTMLInputElement | null>(null)
 
 const banner_enabled = ref(false)
 const form = reactive<SiteSettings>({})
+
+// When the admin picks a file we pop open the cropper first; the actual
+// upload happens only after they hit "Use this crop".
+const pendingImagePreview = ref<string | null>(null)
 
 const { apply } = useSiteSettings()
 
@@ -196,21 +212,37 @@ onMounted(async () => {
   }
 })
 
-async function onImagePicked(event: Event) {
+function onImagePicked(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
+  errorMessage.value = ''
+  // Hand the raw file to the cropper modal as a blob URL; we clear the
+  // native file input immediately so re-selecting the same file re-opens it.
+  pendingImagePreview.value = URL.createObjectURL(file)
+  if (fileInput.value) fileInput.value.value = ''
+}
+
+function closeCropModal() {
+  if (pendingImagePreview.value) URL.revokeObjectURL(pendingImagePreview.value)
+  pendingImagePreview.value = null
+}
+
+async function onCropConfirmed(blob: Blob) {
+  const previewUrl = pendingImagePreview.value
+  closeCropModal()
   try {
-    errorMessage.value = ''
     saving.value = true
+    const file = new File([blob], `banner-${Date.now()}.jpg`, { type: 'image/jpeg' })
     const result = await uploadSettingImage(file)
     form.promo_banner_image = result.url
-    successMessage.value = 'Image uploaded. Click "Save changes" to publish.'
+    successMessage.value = 'Image cropped and uploaded. Click "Save changes" to publish.'
   } catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Image upload failed.'
   } finally {
     saving.value = false
-    if (fileInput.value) fileInput.value.value = ''
+    // previewUrl is already revoked by closeCropModal; silence unused warning
+    void previewUrl
   }
 }
 
