@@ -67,7 +67,7 @@
               <option value="">— No category —</option>
               <!-- Preserve legacy categories (e.g. Tournament/Casual Play) so editing an old event doesn't silently wipe its category -->
               <option v-if="hasLegacyCategory" :value="draft.category">{{ draft.category }} (legacy)</option>
-              <option v-for="cat in EVENT_CATEGORIES" :key="cat.name" :value="cat.name">
+              <option v-for="cat in categories" :key="cat.id" :value="cat.name">
                 {{ cat.name }}
               </option>
             </select>
@@ -154,11 +154,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, onMounted, reactive } from 'vue'
 import { X } from 'lucide-vue-next'
 import { isValidRegistrationLink } from '@/utils/registrationLink'
 import type { AdminEvent } from '@/types/event'
-import { EVENT_CATEGORIES } from '@/config/eventCategories'
+import { useEventCategories } from '@/composables/useEventCategories'
+
+const { categories, load: loadCategories } = useEventCategories()
+onMounted(() => void loadCategories())
 
 const props = defineProps<{
   event: AdminEvent
@@ -182,7 +185,7 @@ const isNew = computed(() => props.event.id === 0)
 
 // SCRUM-167: keep legacy categories selectable so editing an old event doesn't wipe its category
 const hasLegacyCategory = computed(() =>
-  draft.category !== '' && !EVENT_CATEGORIES.some(cat => cat.name === draft.category)
+  draft.category !== '' && !categories.value.some(cat => cat.name === draft.category)
 )
 
 const save = () => {

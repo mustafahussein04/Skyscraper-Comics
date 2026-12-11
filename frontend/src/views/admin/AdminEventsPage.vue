@@ -9,15 +9,27 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        class="inline-flex items-center gap-2 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-800"
-        @click="addingEvent = true"
-      >
-        <Plus class="h-5 w-5" aria-hidden="true" />
-        Add new Event
-      </button>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50"
+          @click="showCategoriesModal = true"
+        >
+          <Tags class="h-4 w-4" aria-hidden="true" />
+          Customize categories
+        </button>
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-800"
+          @click="addingEvent = true"
+        >
+          <Plus class="h-5 w-5" aria-hidden="true" />
+          Add new Event
+        </button>
+      </div>
     </div>
+
+    <CustomizeCategoriesModal v-if="showCategoriesModal" @close="showCategoriesModal = false" @changed="refreshCategories" />
 
     <p v-if="successMessage" role="status" class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
       {{ successMessage }}
@@ -99,10 +111,12 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Pencil, Plus, Tags, Trash2 } from 'lucide-vue-next'
 import type { AdminEvent } from '@/types/event'
 import AdminEventEditModal from '@/components/admin/AdminEventEditModal.vue'
+import CustomizeCategoriesModal from '@/components/admin/CustomizeCategoriesModal.vue'
 import { getEvents, createEvent, updateEvent, deleteEvent as apiDeleteEvent } from '@/services/api'
+import { useEventCategories } from '@/composables/useEventCategories'
 
 const loading = ref(true)
 const errorMessage = ref('')
@@ -111,8 +125,12 @@ const events = ref<AdminEvent[]>([])
 
 const editingEvent = ref<AdminEvent | null>(null)
 const addingEvent = ref(false)
+const showCategoriesModal = ref(false)
+
+const { load: loadCategories, refresh: refreshCategories } = useEventCategories()
 
 onMounted(async () => {
+  void loadCategories()
   try {
     events.value = await getEvents()
   } catch {

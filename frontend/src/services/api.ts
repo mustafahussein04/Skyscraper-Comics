@@ -132,3 +132,15 @@ export const createProductBrand = (name: string, type_name: string) =>
 
 export const deleteProductBrand = (id: number) =>
   request<{ success: boolean }>(`/api/product-brands/${id}`, { method: 'DELETE' })
+
+// ── Event categories (admin-managed, drives the calendar legend) ────────────
+
+export type EventCategoryRecord = { id: number; name: string; color: string }
+
+export const getEventCategories = () => request<EventCategoryRecord[]>('/api/event-categories')
+
+export const createEventCategory = (name: string, color: string) =>
+  request<EventCategoryRecord>('/api/event-categories', { method: 'POST', body: JSON.stringify({ name, color }) })
+
+export const deleteEventCategory = (id: number) =>
+  request<{ success: boolean }>(`/api/event-categories/${id}`, { method: 'DELETE' })

@@ -76,6 +76,11 @@ async function initSchema(): Promise<void> {
       type_name TEXT NOT NULL,
       UNIQUE (name, type_name)
     );
+    CREATE TABLE IF NOT EXISTS event_categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL,
+      color TEXT NOT NULL
+    );
   `)
 
   // Seed baseline catalog taxonomy on first boot so dropdowns aren't empty
@@ -91,6 +96,19 @@ async function initSchema(): Promise<void> {
         ('Pokemon', 'tcg'),
         ('Yu-Gi-Oh!', 'tcg'),
         ('Magic: The Gathering', 'tcg');
+    `)
+  }
+
+  // Seed event categories with the previous hardcoded set on first boot
+  const categoryCount = await client.execute('SELECT COUNT(*) AS n FROM event_categories')
+  if (Number(categoryCount.rows[0][0]) === 0) {
+    await client.executeMultiple(`
+      INSERT INTO event_categories (name, color) VALUES
+        ('Magic: The Gathering', '#7c3aed'),
+        ('Pokémon', '#e11d48'),
+        ('Riftbound', '#65a30d'),
+        ('Lorcana', '#2563eb'),
+        ('Tabletop Games', '#0d9488');
     `)
   }
 

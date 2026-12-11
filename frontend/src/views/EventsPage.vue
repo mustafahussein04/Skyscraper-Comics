@@ -277,7 +277,7 @@ import AdminEventEditModal from '@/components/admin/AdminEventEditModal.vue'
 import { isValidRegistrationLink } from '@/utils/registrationLink'
 import { trackEventLinkClick } from '@/composables/usePageTracking'
 import type { AdminEvent } from '@/types/event'
-import { EVENT_CATEGORIES, getCategoryColor as configGetCategoryColor } from '@/config/eventCategories'
+import { useEventCategories } from '@/composables/useEventCategories'
 import { trackEvent } from '@/composables/useAnalytics'
 
 const isAdmin = isAdminAuthenticated()
@@ -303,16 +303,16 @@ const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null)
 const calendarTitle = ref('')
 const calendarApi = computed(() => calendarRef.value?.getApi())
 
+const { categories, load: loadCategories, colorFor } = useEventCategories()
+
 onMounted(async () => {
+  void loadCategories()
   try {
     rawEvents.value = await getEvents()
   } finally {
     loading.value = false
   }
 })
-
-// SCRUM-167: categories + colors from the shared config (single source of truth)
-const categories = EVENT_CATEGORIES
 
 const selectedCategories = ref<string[]>([])
 
@@ -325,8 +325,7 @@ const toggleCategory = (category: string) => {
   }
 }
 
-// SCRUM-167: color lookup moved to the shared config (keeps default fallback for old/missing categories)
-const getCategoryColor = (category: string) => configGetCategoryColor(category)
+const getCategoryColor = (category: string) => colorFor(category)
 
 const handleRegisterClick = (event: ReturnType<typeof toCalendarEvent>) => {
   trackEvent('register_event_click', {
