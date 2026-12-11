@@ -67,12 +67,11 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
-                    <textarea 
-                        v-model="form.description" 
-                        type="text" 
+                    <textarea
+                        v-model="form.description"
                         rows="3"
+                        placeholder="Optional"
                         class="w-full rounded-lg border border-black-300 px-3 py-2 text-sm text-black-800 focus:border-blue-500 focus:outline-none"
-                        required
                     ></textarea>
                 </div>
                 <div>

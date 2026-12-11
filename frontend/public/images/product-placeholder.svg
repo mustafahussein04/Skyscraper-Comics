@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+  <rect width="400" height="400" fill="#F3F4F6"/>
+  <g transform="translate(130 110)" fill="none" stroke="#9CA3AF" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M70 10 L140 45 L70 80 L0 45 Z"/>
+    <path d="M0 45 L0 135 L70 170 L140 135 L140 45"/>
+    <path d="M70 80 L70 170"/>
+  </g>
+  <text x="200" y="320" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="600" fill="#9CA3AF">No image</text>
+</svg>

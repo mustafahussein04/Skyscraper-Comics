@@ -116,7 +116,7 @@
               </span>
             </div>
             <img v-if="form.imagePreview" :src="form.imagePreview" alt="Selected product preview" class="mt-3 h-32 w-32 rounded-lg object-cover" />
-            <p class="mt-1 text-xs text-gray-500">JPG, PNG, or WEBP. Maximum 5 MB.</p>
+            <p class="mt-1 text-xs text-gray-500">Optional. JPG, PNG, or WEBP, max 5 MB. Products without an image show a placeholder.</p>
           </div>
         </div>
 
@@ -126,8 +126,7 @@
             id="prod-desc"
             v-model="form.description"
             rows="3"
-            required
-            placeholder="Brief description of the product..."
+            placeholder="Brief description of the product (optional)"
             class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100 resize-none"
           ></textarea>
         </div>
@@ -283,10 +282,6 @@ const handleAddProduct = async () => {
     errorMessage.value = 'Product name is required.'
     return
   }
-  if (!description.trim()) {
-    errorMessage.value = 'Description is required.'
-    return
-  }
   if (!type) {
     errorMessage.value = 'Type is required.'
     return
@@ -299,10 +294,6 @@ const handleAddProduct = async () => {
   const parsedStock = Number(stock)
   const priceText = String(price ?? '').trim()
   const stockText = String(stock ?? '').trim()
-  if (!form.value.imageFile) {
-    errorMessage.value = 'Product image is required.'
-    return
-  }
   if (form.value.imageFile && !['image/jpeg', 'image/png', 'image/webp'].includes(form.value.imageFile.type)) {
     errorMessage.value = 'Product image must be a JPG, PNG, or WEBP file.'
     return

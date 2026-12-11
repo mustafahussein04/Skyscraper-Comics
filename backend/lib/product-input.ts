@@ -32,7 +32,6 @@ export async function parseProductInput(request: Request): Promise<ProductInput>
 
 export function validateProduct(product: ProductInput): string | null {
   if (!product.name.trim()) return 'Product name is required.'
-  if (!product.description.trim()) return 'Description is required.'
   if (!product.type.trim()) return 'Type is required.'
   if (!product.brand.trim()) return 'Brand is required.'
   const price = Number(product.price)
