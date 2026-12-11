@@ -3,6 +3,7 @@ import { getClient, toObject, toObjects } from '@/lib/db'
 import { headersFor, handleOptions } from '@/lib/cors'
 import { parseProductInput, validateProduct } from '@/lib/product-input'
 import { publicOrigin, storeProductImage, validateProductImage } from '@/lib/storage'
+import { requireAdmin } from '@/lib/auth'
 
 export function OPTIONS(request: NextRequest) {
   return handleOptions(request)
@@ -36,6 +37,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const db = await getClient()
   const input = await parseProductInput(request)
   const validationError = validateProduct(input) ?? validateProductImage(input.imageFile)

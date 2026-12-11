@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObjects } from '@/lib/db'
 import { headersFor, handleOptions } from '@/lib/cors'
+import { requireAdmin } from '@/lib/auth'
 
 export function OPTIONS(request: NextRequest) {
   return handleOptions(request)
@@ -8,6 +9,9 @@ export function OPTIONS(request: NextRequest) {
 
 // GET /api/analytics — summary stats for the admin Customers dashboard
 export async function GET(request: NextRequest) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const db = await getClient()
 
   const [visitsRs, avgRs, reservationsRs, clicksRs, topPagesRs, recentRs] = await Promise.all([

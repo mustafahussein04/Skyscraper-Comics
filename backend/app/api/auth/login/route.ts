@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcrypt'
 import { handleOptions, headersFor } from '@/lib/cors'
+import { issueAdminToken } from '@/lib/auth'
 
 const DEFAULT_ADMIN_EMAIL = 'admin@skyscrapercomics.com'
 const DEFAULT_ADMIN_PASSWORD_HASH = '$2b$12$bZAVE6xF.MY0FNv4S3d6MOManSpqg1vxXpfDfW037EZMZuCjZj2Pe'
@@ -29,7 +30,10 @@ export async function POST(request: NextRequest) {
   const passwordMatches = await bcrypt.compare(password, adminPasswordHash)
 
   if (email === adminEmail && passwordMatches) {
-    return NextResponse.json({ success: true }, { headers: headersFor(request) })
+    return NextResponse.json(
+      { success: true, token: issueAdminToken() },
+      { headers: headersFor(request) },
+    )
   }
 
   return NextResponse.json(

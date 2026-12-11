@@ -3,12 +3,15 @@ import type { AdminEvent } from '@/types/event'
 import type { Reservation } from '@/types/reservation'
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+const ADMIN_TOKEN_KEY = 'skyscraper-comics-admin-token'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: init?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
-    ...init,
-  })
+  const headers: Record<string, string> = {}
+  if (!(init?.body instanceof FormData)) headers['Content-Type'] = 'application/json'
+  const token = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(ADMIN_TOKEN_KEY) : null
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  const res = await fetch(`${BASE}${path}`, { ...init, headers: { ...headers, ...(init?.headers as Record<string, string>) } })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`)
   return data as T
@@ -86,7 +89,7 @@ export const createReservation = (data: {
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
 export const adminLogin = (email: string, password: string) =>
-  request<{ success: boolean }>('/api/auth/login', {
+  request<{ success: boolean; token?: string }>('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })

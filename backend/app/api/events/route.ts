@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject, toObjects } from '@/lib/db'
 import { isValidRegistrationLink } from '@/lib/registrationLink'
 import { headersFor, handleOptions } from '@/lib/cors'
+import { requireAdmin } from '@/lib/auth'
 
 export function OPTIONS(request: NextRequest) {
   return handleOptions(request)
@@ -14,6 +15,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const db = await getClient()
   const { title, description, date, category, time, game, capacity, entryFee, image, registrationLink } = await request.json()
 

@@ -3,6 +3,7 @@ import { getClient, toObject } from '@/lib/db'
 import { headersFor, handleOptions } from '@/lib/cors'
 import { parseProductInput, validateProduct } from '@/lib/product-input'
 import { deleteProductImage, publicOrigin, storeProductImage, validateProductImage } from '@/lib/storage'
+import { requireAdmin } from '@/lib/auth'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
@@ -21,6 +22,9 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const { id } = await params
   const db = await getClient()
   const input = await parseProductInput(request)
@@ -58,6 +62,9 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const { id } = await params
   const db = await getClient()
   const existing = toObject<{ id: number; image: string }>(await db.execute({ sql: 'SELECT id, image FROM products WHERE id = ?', args: [id] }))

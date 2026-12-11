@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject } from '@/lib/db'
 import { headersFor, handleOptions } from '@/lib/cors'
+import { requireAdmin } from '@/lib/auth'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
@@ -9,6 +10,9 @@ export function OPTIONS(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const { id } = await params
   const db = await getClient()
   const reservation = toObject<{ productId: number }>(

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClient, toObject, toObjects } from '@/lib/db'
 import { headersFor, handleOptions } from '@/lib/cors'
+import { requireAdmin } from '@/lib/auth'
 
 interface DbProduct { id: number; name: string; stock: number }
 
@@ -16,6 +17,9 @@ function generateConfirmationNumber(): string {
 }
 
 export async function GET(request: NextRequest) {
+  const unauthorized = requireAdmin(request)
+  if (unauthorized) return unauthorized
+
   const db = await getClient()
   const { searchParams } = new URL(request.url)
   const search = searchParams.get('search')?.toUpperCase() ?? ''
