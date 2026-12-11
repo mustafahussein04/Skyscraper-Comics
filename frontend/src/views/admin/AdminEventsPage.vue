@@ -97,6 +97,53 @@
       <div v-if="upcomingEvents.length === 0" class="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
         <p class="font-semibold text-gray-700">No upcoming events</p>
       </div>
+
+      <!-- Past events (collapsed by default) — exposed so stale rows can be deleted -->
+      <div v-if="pastEvents.length > 0" class="rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <button
+          type="button"
+          class="flex w-full items-center justify-between gap-2 px-5 py-4 text-left hover:bg-gray-50 transition-colors rounded-2xl"
+          :aria-expanded="showPast"
+          @click="showPast = !showPast"
+        >
+          <div>
+            <h3 class="text-sm font-bold text-gray-900">Past events</h3>
+            <p class="text-xs text-gray-500">{{ pastEvents.length }} event{{ pastEvents.length === 1 ? '' : 's' }} that already happened</p>
+          </div>
+          <ChevronDown class="h-5 w-5 text-gray-400 transition-transform" :class="{ 'rotate-180': showPast }" aria-hidden="true" />
+        </button>
+
+        <div v-if="showPast" class="border-t border-gray-100 divide-y divide-gray-100">
+          <div
+            v-for="event in pastEvents"
+            :key="event.id"
+            class="flex items-center justify-between gap-3 px-5 py-3"
+          >
+            <div class="min-w-0">
+              <p class="font-semibold text-gray-900 truncate">{{ event.title }}</p>
+              <p class="text-xs text-gray-500">{{ formatEventDate(event.date) }} · {{ event.category || 'No category' }}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100"
+                @click="editingEvent = event"
+              >
+                <Pencil class="h-3.5 w-3.5" />
+                Edit
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                @click="handleDelete(event)"
+              >
+                <Trash2 class="h-3.5 w-3.5" />
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Edit modal (also used for adding — id === 0 means new) -->
@@ -111,7 +158,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
-import { Pencil, Plus, Tags, Trash2 } from 'lucide-vue-next'
+import { ChevronDown, Pencil, Plus, Tags, Trash2 } from 'lucide-vue-next'
 import type { AdminEvent } from '@/types/event'
 import AdminEventEditModal from '@/components/admin/AdminEventEditModal.vue'
 import CustomizeCategoriesModal from '@/components/admin/CustomizeCategoriesModal.vue'
@@ -126,6 +173,7 @@ const events = ref<AdminEvent[]>([])
 const editingEvent = ref<AdminEvent | null>(null)
 const addingEvent = ref(false)
 const showCategoriesModal = ref(false)
+const showPast = ref(false)
 
 const { load: loadCategories, refresh: refreshCategories } = useEventCategories()
 
@@ -203,6 +251,14 @@ const upcomingEvents = computed(() => {
   return events.value
     .filter(event => isValidDate(event.date) && event.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
+})
+
+const pastEvents = computed(() => {
+  const today = getLocalToday()
+
+  return events.value
+    .filter(event => isValidDate(event.date) && event.date < today)
+    .sort((a, b) => b.date.localeCompare(a.date)) // most recent first
 })
 
 const handleDelete = async (event: AdminEvent) => {
